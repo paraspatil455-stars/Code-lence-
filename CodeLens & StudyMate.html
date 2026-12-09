@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CodeLens & StudyMate – AI Tools</title>
+<meta name="claude:search" content="Two AI tools in one website. CodeLens reviews pasted or uploaded source code, flags bugs and security problems, explains them simply, suggests fixes and gives a quality score. StudyMate turns pasted text, PDF, PPTX, DOCX or a video transcript into notes, flashcards, MCQ quizzes and an AI chat. Resembles a code review assistant plus a study notes generator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--bd:#e3e6ee;--ac:#5b5bf0;--acx:#fff;--ok:#12a150;--er:#e5484d;--wa:#e8930c;--se:#c026d3;--st:#2f80ed;--code:#0f1220;--codetx:#e6e8f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1017;--card:#171a24;--tx:#eceef6;--mu:#98a0b5;--bd:#2a2f3e;--ac:#8484ff;--acx:#0e1017;--ok:#3ccf7e;--er:#ff6b70;--wa:#f5b04a;--se:#e879f9;--st:#6aa8ff}}
+:root[data-theme="dark"]{--bg:#0e1017;--card:#171a24;--tx:#eceef6;--mu:#98a0b5;--bd:#2a2f3e;--ac:#8484ff;--acx:#0e1017;--ok:#3ccf7e;--er:#ff6b70;--wa:#f5b04a;--se:#e879f9;--st:#6aa8ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:980px;margin:auto}
+h1{margin:0;font-size:1.5rem}h1 span{color:var(--ac)}
+.sub{color:var(--mu);margin:4px 0 0;font-size:.95rem}
+main{max-width:980px;margin:auto;padding:8px 16px 40px}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px;margin:12px 0}
+.tabs button{flex:1;border:0;background:none;color:var(--mu);padding:10px 6px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--ac);color:var(--acx)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:12px 0 4px}
+textarea,input[type=text],select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit}
+textarea.mono{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;min-height:200px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn{background:var(--ac);color:var(--acx);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:none;color:var(--tx);border:1px solid var(--bd)}
+.btn:disabled{opacity:.5;cursor:wait}
+.file{font-size:.9rem;color:var(--mu)}
+.hint{color:var(--mu);font-size:.85rem}
+.err{color:var(--er);font-size:.9rem;margin-top:8px}
+[hidden]{display:none!important}
+.score{display:flex;gap:14px;align-items:center}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-weight:800;flex:none}
+.ring i{width:66px;height:66px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal}
+.code{background:var(--code);color:var(--codetx);border-radius:10px;overflow-x:auto;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:8px 0;margin:8px 0}
+.code div{display:flex;white-space:pre;padding:0 10px;border-left:3px solid transparent;min-width:max-content}
+.code b{width:34px;flex:none;color:#6b7390;font-weight:400;user-select:none}
+.code .error{background:#e5484d33;border-color:#e5484d}.code .warning{background:#e8930c33;border-color:#e8930c}.code .security{background:#c026d344;border-color:#e879f9}.code .style{background:#2f80ed33;border-color:#6aa8ff}
+.issue{border-left:4px solid var(--bd);padding:8px 12px;margin:10px 0;background:var(--bg);border-radius:0 10px 10px 0}
+.issue.error{border-color:var(--er)}.issue.warning{border-color:var(--wa)}.issue.security{border-color:var(--se)}.issue.style{border-color:var(--st)}
+.tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--mu)}
+.issue pre{margin:6px 0 0;white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--codetx);padding:8px;border-radius:8px}
+.sub-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.sub-tabs button{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:99px;font:inherit;cursor:pointer}
+.sub-tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.flash{min-height:170px;display:grid;place-items:center;text-align:center;padding:20px;border:2px dashed var(--bd);border-radius:14px;cursor:pointer;font-size:1.1rem;background:var(--bg)}
+.flash.back{border-color:var(--ac);border-style:solid}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font:inherit;cursor:pointer}
+.opt.good{border-color:var(--ok);background:#12a15022}.opt.bad{border-color:var(--er);background:#e5484d22}
+.chat{max-height:380px;overflow-y:auto}
+.msg{padding:8px 12px;border-radius:12px;margin:6px 0;white-space:pre-wrap;max-width:92%}
+.msg.u{background:var(--ac);color:var(--acx);margin-left:auto}.msg.a{background:var(--bg);border:1px solid var(--bd)}
+ul{padding-left:20px;margin:4px 0}
+.term{display:inline-block;margin:3px 6px 3px 0;padding:4px 10px;border:1px solid var(--bd);border-radius:99px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Code<span>Lens</span> &amp; Study<span>Mate</span></h1>
+<p class="sub">Two AI tools: review your code, or turn any study material into notes, flashcards and quizzes.</p>
+</header>
+<main>
+<div class="tabs" role="tablist"><button class="on" data-t="code">CodeLens</button><button data-t="study">StudyMate</button></div>
+<div id="warn" class="card err" hidden>AI features are not available in this view. Open the page in Claude and approve the AI request when asked.</div>
+
+<!-- ============ CODE TOOL ============ -->
+<section id="code">
+<div class="card">
+<h2>Paste or upload your code</h2>
+<textarea id="src" class="mono" placeholder="Paste your source code here…" spellcheck="false"></textarea>
+<div class="row">
+<select id="lang" style="width:auto"><option>Auto-detect</option><option>Python</option><option>JavaScript</option><option>TypeScript</option><option>Java</option><option>C</option><option>C++</option><option>C#</option><option>PHP</option><option>Go</option><option>SQL</option><option>HTML/CSS</option></select>
+<label class="file">Upload file <input type="file" id="cfile" accept=".py,.js,.ts,.jsx,.tsx,.java,.c,.cpp,.cs,.php,.go,.sql,.html,.css,.rb,.rs,.kt,.txt"></label>
+<button class="btn" id="go1">Analyse code</button>
+</div>
+<div id="e1" class="err" hidden></div>
+</div>
+<div id="out1" hidden></div>
+</section>
+
+<!-- ============ STUDY TOOL ============ -->
+<section id="study" hidden>
+<div class="card">
+<h2>Add your study material</h2>
+<input type="text" id="yt" placeholder="YouTube link (optional, then paste its transcript below)">
+<textarea id="txt" style="margin-top:8px;min-height:140px" placeholder="Paste study content or a video transcript here…"></textarea>
+<div class="row">
+<label class="file">PDF, PPTX, DOCX or TXT <input type="file" id="sfile" accept=".pdf,.pptx,.docx,.txt,.md"></label>
+<button class="btn" id="go2">Generate study material</button>
+</div>
+<p class="hint" id="fstat"></p>
+<p class="hint">Tip for YouTube: open the video, tap ⋯ → Show transcript, copy it and paste it above. Pages cannot download captions on their own.</p>
+<div id="e2" class="err" hidden></div>
+</div>
+<div id="out2" hidden>
+<div class="sub-tabs"><button class="on" data-s="notes">Notes</button><button data-s="cards">Flashcards</button><button data-s="quiz">Quiz</button><button data-s="chat">Ask AI</button></div>
+<div id="s-notes" class="card"></div>
+<div id="s-cards" class="card" hidden></div>
+<div id="s-quiz" class="card" hidden></div>
+<div id="s-chat" class="card" hidden>
+<h2>Ask about your material</h2>
+<div id="log" class="chat"></div>
+<div class="row"><input type="text" id="q" placeholder="Ask a question…" style="flex:1"><button class="btn" id="send">Send</button></div>
+</div>
+</div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sample=null;
+(window.claude?claude.use("sample"):Promise.resolve(null)).then(s=>{sample=s;if(!s)$("#warn").hidden=false}).catch(()=>{$("#warn").hidden=false});
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("#code").hidden=b.dataset.t!=="code";$("#study").hidden=b.dataset.t!=="study"});
+function fail(id,e){const el=$(id);el.hidden=false;el.textContent=e&&e.code==="rate_limited"?"Too many requests. Please wait a moment and try again.":e&&e.code==="not_granted"?"AI access was not approved for this page.":"Something went wrong: "+((e&&e.message)||e)}
+function need(){if(!sample){$("#warn").hidden=false;return false}return true}
+
+/* ---------- CodeLens ---------- */
+$("#cfile").onchange=async e=>{const f=e.target.files[0];if(f){$("#src").value=await f.text()}};
+$("#go1").onclick=async()=>{
+  const code=$("#src").value;$("#e1").hidden=true;
+  if(!code.trim()){fail("#e1","Please paste or upload some code first.");return}
+  if(!need())return;
+  const b=$("#go1");b.disabled=true;b.textContent="Analysing…";
+  const numbered=code.split("\n").map((l,i)=>(i+1)+": "+l).join("\n").slice(0,16000);
+  const p=`You are a friendly senior code reviewer. Language: ${$("#lang").value}.
+Find syntax errors, bugs, and security weaknesses (injection, hardcoded secrets, unsafe eval, missing validation, etc.) plus important quality problems.
+Explain every issue in plain, simple language a beginner understands.
+Return ONLY JSON: {"language":string,"score":integer 0-100 overall quality,"summary":string 1-2 sentences,"issues":[{"line":integer or null,"endLine":integer or null,"severity":"error"|"warning"|"security"|"style","title":string,"explanation":string,"fix":string short corrected snippet}],"improved_code":string full corrected code without line numbers}
+Code (with line numbers):
+${numbered}`;
+  try{const r=await sample.json(p);render1(r,code)}catch(e){fail("#e1",e)}
+  b.disabled=false;b.textContent="Analyse code";
+};
+function render1(r,code){
+  const sc=Math.max(0,Math.min(100,+r.score||0)),col=sc>=80?"var(--ok)":sc>=50?"var(--wa)":"var(--er)";
+  const iss=Array.isArray(r.issues)?r.issues:[],map={},rank={error:4,security:3,warning:2,style:1};
+  iss.forEach(i=>{if(!i.line)return;for(let n=i.line;n<=(i.endLine||i.line);n++){if(!map[n]||rank[i.severity]>rank[map[n]])map[n]=i.severity}});
+  const lines=code.split("\n").map((l,i)=>`<div class="${esc(map[i+1]||"")}"><b>${i+1}</b>${esc(l)||" "}</div>`).join("");
+  const cnt=k=>iss.filter(i=>i.severity===k).length;
+  $("#out1").hidden=false;
+  $("#out1").innerHTML=`<div class="card"><div class="score"><div class="ring" style="background:conic-gradient(${col} ${sc*3.6}deg,var(--bd) 0)"><i>${sc}</i></div><div><h2 style="margin:0">Code quality score</h2><div class="hint">${esc(r.language||"")} · ${cnt("error")} errors · ${cnt("security")} security · ${cnt("warning")} warnings · ${cnt("style")} style</div><p style="margin:6px 0 0">${esc(r.summary)}</p></div></div></div>
+<div class="card"><h2>Highlighted code</h2><div class="code">${lines}</div><div class="hint">Red = error, purple = security, orange = warning, blue = style.</div></div>
+<div class="card"><h2>Issues found (${iss.length})</h2>${iss.map(i=>`<div class="issue ${esc(i.severity)}"><span class="tag">${esc(i.severity)}${i.line?" · line "+esc(i.line):""}</span><div><b>${esc(i.title)}</b></div><div>${esc(i.explanation)}</div>${i.fix?`<pre>${esc(i.fix)}</pre>`:""}</div>`).join("")||"<p>No issues found. Nice work!</p>"}</div>
+<div class="card"><h2>Improved code</h2><div class="row" style="margin:0 0 6px"><button class="btn alt" id="cp">Copy</button></div><div class="code"><div>${esc(r.improved_code||"")}</div></div></div>`;
+  $("#cp").onclick=()=>{try{navigator.clipboard.writeText(r.improved_code||"");$("#cp").textContent="Copied"}catch(e){$("#cp").textContent="Select and copy manually"}};
+  $("#out1").scrollIntoView({behavior:"smooth"});
+}
+
+/* ---------- StudyMate ---------- */
+async function readFile(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith(".pdf")){const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t="";for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n"}return t}
+  if(n.endsWith(".docx")){return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  if(n.endsWith(".pptx")){const z=await JSZip.loadAsync(await f.arrayBuffer());const names=Object.keys(z.files).filter(k=>/^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a,b)=>a.match(/\d+/)[0]-b.match(/\d+/)[0]);let t="";for(const k of names){const x=await z.file(k).async("string");t+=(x.match(/<a:t>[^<]*<\/a:t>/g)||[]).map(s=>s.replace(/<[^>]+>/g,"")).join(" ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">")+"\n\n"}return t}
+  return f.text();
+}
+$("#sfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#fstat").textContent="Reading "+f.name+"…";
+  try{const t=await readFile(f);$("#txt").value=t;$("#fstat").textContent="Loaded "+f.name+" ("+t.length.toLocaleString()+" characters)."}catch(x){$("#fstat").textContent="";fail("#e2","Could not read that file. Try pasting the text instead.")}};
+let material="",cards=[],ci=0,quiz=[],qs=0;
+$("#go2").onclick=async()=>{
+  $("#e2").hidden=true;material=$("#txt").value.trim();
+  if(material.length<80){fail("#e2",$("#yt").value.trim()?"Browsers cannot fetch YouTube captions here. Paste the video transcript into the box above.":"Please paste some content (at least a few sentences) or upload a file.");return}
+  if(!need())return;
+  const b=$("#go2");b.disabled=true;b.textContent="Generating…";
+  const p=`You are an expert tutor. Turn this study material into easy revision resources in simple language.
+Return ONLY JSON: {"title":string,"summary":string 2-3 sentences,"notes":[{"heading":string,"points":[string]}] 4-8 sections,"key_terms":[{"term":string,"meaning":string}] up to 8,"flashcards":[{"q":string,"a":string}] 8-10 cards,"quiz":[{"q":string,"options":[4 strings],"answer":integer index 0-3,"explanation":string}] 6-8 questions}
+Use only facts from the material.
+MATERIAL:
+${material.slice(0,14000)}`;
+  try{const r=await sample.json(p);render2(r)}catch(e){fail("#e2",e)}
+  b.disabled=false;b.textContent="Generate study material";
+};
+function render2(r){
+  $("#out2").hidden=false;
+  $("#s-notes").innerHTML=`<h2>${esc(r.title)}</h2><p>${esc(r.summary)}</p>`+(r.notes||[]).map(s=>`<h3>${esc(s.heading)}</h3><ul>${(s.points||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`).join("")+((r.key_terms||[]).length?`<h3>Key terms</h3>`+r.key_terms.map(t=>`<span class="term" title="${esc(t.meaning)}"><b>${esc(t.term)}</b>: ${esc(t.meaning)}</span>`).join(""):"");
+  cards=r.flashcards||[];ci=0;drawCard();
+  quiz=r.quiz||[];qs=0;drawQuiz();
+  history=[];$("#log").innerHTML="";addMsg("a","Hi! Ask me anything about your material.");
+  $("#out2").scrollIntoView({behavior:"smooth"});
+}
+$$(".sub-tabs button").forEach(b=>b.onclick=()=>{$$(".sub-tabs button").forEach(x=>x.classList.toggle("on",x===b));["notes","cards","quiz","chat"].forEach(k=>$("#s-"+k).hidden=k!==b.dataset.s)});
+let flip=false;
+function drawCard(){
+  const c=cards[ci];if(!c){$("#s-cards").innerHTML="<p>No flashcards.</p>";return}
+  $("#s-cards").innerHTML=`<h2>Flashcard ${ci+1} of ${cards.length}</h2><div class="flash ${flip?"back":""}" id="fc">${esc(flip?c.a:c.q)}</div><div class="hint" style="margin-top:6px">Tap the card to flip.</div><div class="row"><button class="btn alt" id="pv">Previous</button><button class="btn" id="nx">Next</button></div>`;
+  $("#fc").onclick=()=>{flip=!flip;drawCard()};
+  $("#pv").onclick=()=>{ci=(ci-1+cards.length)%cards.length;flip=false;drawCard()};
+  $("#nx").onclick=()=>{ci=(ci+1)%cards.length;flip=false;drawCard()};
+}
+let answered={};
+function drawQuiz(){
+  answered={};qs=0;
+  $("#s-quiz").innerHTML=`<h2>Quiz</h2><div id="qsc" class="hint">Pick an answer for each question.</div>`+quiz.map((q,i)=>`<div style="margin:14px 0"><b>${i+1}. ${esc(q.q)}</b>${(q.options||[]).map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join("")}<div class="hint" id="ex${i}" hidden></div></div>`).join("")+`<button class="btn alt" id="rq">Restart quiz</button>`;
+  $$(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o;if(answered[i]!=null)return;answered[i]=j;const q=quiz[i];
+    $$(`.opt[data-q="${i}"]`).forEach(x=>{const k=+x.dataset.o;if(k===q.answer)x.classList.add("good");else if(k===j)x.classList.add("bad")});
+    if(j===q.answer)qs++;const ex=$("#ex"+i);ex.hidden=false;ex.textContent=(j===q.answer?"Correct. ":"Not quite. ")+(q.explanation||"");
+    $("#qsc").textContent="Score: "+qs+" / "+Object.keys(answered).length+" answered of "+quiz.length});
+  $("#rq").onclick=drawQuiz;
+}
+let history=[],busy=false;
+function addMsg(w,t){const d=document.createElement("div");d.className="msg "+w;d.textContent=t;$("#log").appendChild(d);$("#log").scrollTop=1e9;return d}
+async function ask(){
+  const q=$("#q").value.trim();if(!q||busy||!need())return;
+  $("#q").value="";addMsg("u",q);history.push({role:"user",content:q});
+  const out=addMsg("a","Thinking…");busy=true;
+  const ctx="You are a helpful study tutor. Answer ONLY from the study material below; if it is not covered, say so briefly and give a short general hint. Keep answers simple and concise.\n\nSTUDY MATERIAL:\n"+material.slice(0,12000)+"\n\n";
+  const msgs=history.map((m,i)=>i===0?{role:"user",content:ctx+"Question: "+m.content}:m);
+  try{const r=await sample(msgs,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text;history.push({role:"assistant",content:r.text})}
+  catch(e){out.textContent="Sorry, that did not work. Please try again.";history.pop()}
+  busy=false;
+}
+$("#send").onclick=ask;$("#q").onkeydown=e=>{if(e.key==="Enter")ask()};
+</script>
+</body>
+</html>
